@@ -1,0 +1,94 @@
+---
+title: Extracting diffractogram data from hdf5 files
+jupyter:
+  jupytext:
+    text_representation:
+      extension: .qmd
+      format_name: quarto
+      format_version: '1.0'
+      jupytext_version: 1.19.7
+  kernelspec:
+    display_name: Python 3 (ipykernel)
+    language: python
+    name: python3
+---
+
+After some difficulties our second batch of data has been downloaded to our laboratory network today. Let's take a look at `.h5` files in the `second-batch` folder. 
+
+```{python}
+from glob import glob
+import os 
+import h5py
+import numpy as np
+import matplotlib.pyplot as plt
+```
+
+```{python}
+second_batch = '/media/frank/lonprojecten/2024-827_Mondriaan-micro-XRD-met-Inez/data/XRD/second-batch' 
+```
+
+```{python}
+h5_files = glob(f'{second_batch}/**/*.h5', recursive=True)
+for i, fn in enumerate(h5_files): 
+    print(f'[{i}] {os.path.basename(fn)}')
+```
+
+Ok, now let's take a look at the content of the first file in this list. 
+
+```{python}
+fh = h5py.File(h5_files[0], mode='r')
+```
+
+```{python}
+list_of_names = []
+fh.visit(list_of_names.append)
+list_of_names
+```
+
+Ok, nice. This data might still seem pretty raw to you. However, thanks to our colleagues at ESRF this HDF5 file contains a cube of nicely averaged diffractograms. In the previous batch of .h5 files we figured that we had to look at the `eiger_diffmap/result/2th` and `eiger_diffmap/result/intensity` datasets. In this second batch we do not find datasets with exactly these names. **Need to consult our colleagues to make sure which ones we need.**
+
+```{python}
+intensity = np.array(fh['1.1/eiger_diffmap/diffmap/intensity']) 
+x = np.array(fh['1.1/eiger_diffmap/diffmap/2th'])
+
+intensity = intensity.transpose([1, 0, 2]) #rotate 90 degrees to match microscopy images
+h, w, d = intensity.shape
+h, w, d
+```
+
+```{python}
+sum_spectrum = np.average(intensity.reshape([-1, d]), axis=0)
+min_spectrum = np.min(intensity.reshape([-1, d]), axis=0)
+sum_spectrum.shape
+```
+
+Each pixel contains a diffractogram or 'spectrum'. Let's explore the data in a few plots.
+
+```{python}
+fig, [ax, ax1] = plt.subplots(ncols=2, squeeze=True, figsize=[15, 5])
+
+
+ax.plot(x, intensity[30, 30], color='r')
+ax.set_title('Diffractogram at xy=(30, 30)')
+ax.set_xlabel(r'2$\theta$')
+
+ax1.plot(x, sum_spectrum)
+ax1.plot(x, min_spectrum, color='g')
+ax1.set_title('Sum and min diffractogram')
+ax1.set_xlabel(r'2$\theta$')
+```
+
+Let's have a look at the 'sum map'.
+
+```{python}
+sum_map = np.sum(intensity, axis=2)
+sum_map.shape
+```
+
+```{python}
+fig, ax = plt.subplots(figsize=[10, 10])
+ax.imshow(sum_map)
+ax.scatter(30, 30, color='r')
+ax.set_title(f'{os.path.basename(h5_files[0])} Sum map')
+```
+
