@@ -45,7 +45,9 @@ fh.visit(list_of_names.append)
 list_of_names
 ```
 
-Ok, nice. This data might still seem pretty raw to you. However, thanks to our colleagues at ESRF this HDF5 file contains a cube of nicely averaged diffractograms. In the previous batch of .h5 files we figured that we had to look at the `eiger_diffmap/result/2th` and `eiger_diffmap/result/intensity` datasets. In this second batch we do not find datasets with exactly these names. **Need to consult our colleagues to make sure which ones we need.**
+Ok, nice. This data might still seem pretty raw to you. However, thanks to our colleagues at ESRF this HDF5 file contains a cube of nicely averaged diffractograms. In the previous batch of .h5 files we figured that we had to look at the `eiger_diffmap/result/2th` and `eiger_diffmap/result/intensity` datasets. 
+
+In this second batch we do not find datasets with exactly these names. **Need to consult our colleagues to make sure which ones we need. What eactly is a diffmap?**
 
 ```{python}
 intensity = np.array(fh['1.1/eiger_diffmap/diffmap/intensity']) 
@@ -75,7 +77,7 @@ ax.set_xlabel(r'2$\theta$')
 ax1.plot(x, sum_spectrum)
 ax1.plot(x, min_spectrum, color='g')
 ax1.set_title('Sum and min diffractogram')
-ax1.set_xlabel(r'2$\theta$')
+ax1.set_xlabel(r'2$\theta$');
 ```
 
 Let's have a look at the 'sum map'.
@@ -89,6 +91,8 @@ sum_map.shape
 fig, ax = plt.subplots(figsize=[10, 10])
 ax.imshow(sum_map)
 ax.scatter(30, 30, color='r')
-ax.set_title(f'{os.path.basename(h5_files[0])} Sum map')
+ax.set_title(f'Sum map for: {os.path.basename(h5_files[0])}');
 ```
+
+Given the outcomes above we can refactor this code into our first functions in the this `xrd4u` package. 
 
