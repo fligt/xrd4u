@@ -204,7 +204,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <p>After some difficulties our second batch of data has been downloaded to our laboratory network today. Let’s take a look at <code>.h5</code> files in the <code>second-batch</code> folder.</p>
-<div id="022bd902" class="cell" data-execution_count="1">
+<div id="90a771b5" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> glob <span class="im">import</span> glob</span>
@@ -232,7 +232,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Ok, now let’s take a look at the content of the first hdf5 container file in this list.</p>
-<div id="4eb700d9" class="cell" data-execution_count="2">
+<div id="d7686c73" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>fh <span class="op">=</span> h5py.File(h5_files[<span class="dv">0</span>], mode<span class="op">=</span><span class="st">'r'</span>)</span>
@@ -279,7 +279,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Ok, nice. This data might still seem pretty raw to you. However, thanks to our colleagues at ESRF this HDF5 file contains a cube of nicely averaged diffractograms.</p>
 <p>In the previous batch of .h5 files we figured that we had to look at the <code>eiger_diffmap/result/2th</code> and <code>eiger_diffmap/result/intensity</code> datasets. However, in this second batch we do not find datasets with exactly these names. <strong>Need to consult our colleagues to make sure which ones we need. What exactly is a diffmap?</strong></p>
 <p>Each pixel contains a diffractogram or ‘spectrum’. Let’s explore the data in a few plots.</p>
-<div id="9edc75e5" class="cell" data-execution_count="3">
+<div id="bd358bc0" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>intensity <span class="op">=</span> np.array(fh[<span class="st">'1.1/eiger_diffmap/diffmap/intensity'</span>]) </span>
@@ -312,7 +312,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <p>Let’s have a look at the ‘sum map’.</p>
-<div id="383fd243" class="cell" data-execution_count="4">
+<div id="e0406f3e" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>sum_map <span class="op">=</span> np.<span class="bu">sum</span>(intensity, axis<span class="op">=</span><span class="dv">2</span>)</span>

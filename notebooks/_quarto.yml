@@ -9,6 +9,8 @@ format:
     theme: default
     css: custom.css
     code-fold: true 
+    mermaid: 
+      theme: neutral 
 
 website:
   title: "xrd4u"
