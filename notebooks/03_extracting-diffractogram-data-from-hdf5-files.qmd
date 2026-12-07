@@ -13,6 +13,8 @@ jupyter:
     name: python3
 ---
 
+After some difficulties our second batch of data has been downloaded to our laboratory network today. Let's take a look at `.h5` files in the `second-batch` folder. 
+
 ```{python}
 from glob import glob
 import os 
