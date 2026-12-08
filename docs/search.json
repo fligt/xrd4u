@@ -1,52 +1,22 @@
 [
   {
-    "objectID": "03_extracting-diffractogram-data-from-hdf5-files.html",
-    "href": "03_extracting-diffractogram-data-from-hdf5-files.html",
-    "title": "Extracting diffractogram map data from hdf5 files",
+    "objectID": "04_cleaning-up.html",
+    "href": "04_cleaning-up.html",
+    "title": "Cleaning up",
     "section": "",
-    "text": "After some difficulties our second batch of data has been downloaded to our laboratory network, and uploaded to our Nextcloudserver today. Let’s take a look at the .h5 files in the second-batch folder on our Nextcloud server.\n\n\nCode\nfrom fairdatanow import DataViewer, login, filters \nimport os \n\nurl = 'https://laboppad.nl/xrd4u-project'\ndv = DataViewer(login(url), **filters(search='second-batch', extensions=['.h5']))\nh5_files = dv.download_filtered()\nh5_basenames = [os.path.basename(f) for f in h5_files] \nfor i, bn in enumerate(h5_basenames): \n    print(f'[{i}] {bn}')\n\n\n\n\n\n\n\n\n\n\n\n\n  \n\n\n\n\nConnection with nextcloud server is ok.\nReady with downloading 9 selected remote files to local cache: /home/frank/.cache/fairdatanow                                                                      \n[0] IVW_78p3-X9_roi122002_140835.h5\n[1] IVW_94p3-x1_roi122017_140886.h5\n[2] IVW_101p213-5_roi122003_140838.h5\n[3] IVW_1542MK-01b_roi122018_140888.h5\n[4] IVW_1543MK-01_roi122004_140841.h5\n[5] IVW_0332044-2_roi122020_140890.h5\n[6] IVW_A359-5_roi122016_140884.h5\n[7] IVW_A362-7_roi122021_140893.h5\n[8] IVW_A364-3_roi122001_140832.h5",
+    "text": "In the previous notebook we saw that samples [2] and [5] show a pretty bad discontinuity that we now need to fix first.\n\n\nCode\nfrom fairdatanow import DataViewer, login, filters \nimport os \nimport re \nimport matplotlib.pyplot as plt\nimport numpy as np \nfrom xrd4u import extract_diffmap \n\n# download .h5 files to cache \nurl = 'https://laboppad.nl/xrd4u-project'\ndv = DataViewer(login(url), **filters(search='second-batch', extensions=['.h5']))\nh5_files = dv.download_filtered()\nh5_basenames = [os.path.basename(f) for f in h5_files] \nh5_samplenames = [re.sub('_roi.*', '', bn) for bn in h5_basenames]\n\n# compute arrays \ndiffmaps_list = [] \ntwo_thetas_list = [] \n\nfor f in h5_files: \n    two_theta, diffmap = extract_diffmap(f)\n    diffmaps_list.append(diffmap)\n    two_thetas_list.append(two_theta) \n \naverage_maps = [np.average(diffmap, axis=2) for diffmap in diffmaps_list]  \n\n# create plots \nfig, axs = plt.subplots(ncols=2, figsize=[12, 12])  \n[ax0, ax1] = axs.flatten()\n\nax0.imshow(average_maps[2]) \nax0.set_title(f'[2] {h5_samplenames[2]}') \n\nax1.imshow(average_maps[5])#, extent=[60, 70, 80, 50]) \nax1.set_title(f'[5] {h5_samplenames[5]}');  \n\n# points in diffmap 5 \npoints_x = [50, 100]\npoints_y = [25, 25] \ncolors = ['red', 'orange']\ntwo_theta = two_thetas_list[5]\ndiffmap = diffmaps_list[5]\n\nax1.scatter(points_x, points_y, color=colors)\n\n\n\n\n\n\n\n\n\n\n\n\n  \n\n\n\n\nConnection with nextcloud server is ok.\nReady with downloading 9 selected remote files to local cache: /home/frank/.cache/fairdatanow                                                                      \n\n\n\n\n\n\n\n\n\nLet’s take a look at the diffractograms at two distinct points.\n\n\nCode\nfig, ax = plt.subplots()\n\nfor xi, yi in zip(points_x, points_y): \n    ax.plot(two_theta, diffmap[yi, xi])",
     "crumbs": [
-      "Extracting diffractogram map data from hdf5 files"
+      "Cleaning up"
     ]
   },
   {
-    "objectID": "03_extracting-diffractogram-data-from-hdf5-files.html#fetching-the-data",
-    "href": "03_extracting-diffractogram-data-from-hdf5-files.html#fetching-the-data",
-    "title": "Extracting diffractogram map data from hdf5 files",
+    "objectID": "02_downloading-from-the-data-portal.html",
+    "href": "02_downloading-from-the-data-portal.html",
+    "title": "Downloading from the data portal",
     "section": "",
-    "text": "After some difficulties our second batch of data has been downloaded to our laboratory network, and uploaded to our Nextcloudserver today. Let’s take a look at the .h5 files in the second-batch folder on our Nextcloud server.\n\n\nCode\nfrom fairdatanow import DataViewer, login, filters \nimport os \n\nurl = 'https://laboppad.nl/xrd4u-project'\ndv = DataViewer(login(url), **filters(search='second-batch', extensions=['.h5']))\nh5_files = dv.download_filtered()\nh5_basenames = [os.path.basename(f) for f in h5_files] \nfor i, bn in enumerate(h5_basenames): \n    print(f'[{i}] {bn}')\n\n\n\n\n\n\n\n\n\n\n\n\n  \n\n\n\n\nConnection with nextcloud server is ok.\nReady with downloading 9 selected remote files to local cache: /home/frank/.cache/fairdatanow                                                                      \n[0] IVW_78p3-X9_roi122002_140835.h5\n[1] IVW_94p3-x1_roi122017_140886.h5\n[2] IVW_101p213-5_roi122003_140838.h5\n[3] IVW_1542MK-01b_roi122018_140888.h5\n[4] IVW_1543MK-01_roi122004_140841.h5\n[5] IVW_0332044-2_roi122020_140890.h5\n[6] IVW_A359-5_roi122016_140884.h5\n[7] IVW_A362-7_roi122021_140893.h5\n[8] IVW_A364-3_roi122001_140832.h5",
+    "text": "Not so easy. Struggling with GlobusPersonalConnector…",
     "crumbs": [
-      "Extracting diffractogram map data from hdf5 files"
-    ]
-  },
-  {
-    "objectID": "03_extracting-diffractogram-data-from-hdf5-files.html#a-first-look",
-    "href": "03_extracting-diffractogram-data-from-hdf5-files.html#a-first-look",
-    "title": "Extracting diffractogram map data from hdf5 files",
-    "section": "A first look",
-    "text": "A first look\nIn order to extract the diffractogram map data from the hdf5 file, you can use the extract_diffmap() function as follows.\n\n\nCode\nfrom xrd4u import extract_diffmap\n\ntwo_theta, diffmap = extract_diffmap(h5_files[0], verbose=True)\n\n\nExtracted:\n\"1.1/eiger_diffmap/diffmap/2th\": shape=(2000,)\n\"1.1/eiger_diffmap/diffmap/intensity\": shape=(225, 275, 2000)\n\n\nTo get an idea about this data let’s plot the average intensity at each pixel of the of the diffraction map and pick three points to see how the diffractogram looks like.\n\n\nCode\nimport numpy as np \nimport matplotlib.pyplot as plt\n\nav_map = np.average(diffmap, axis=2)\n\nfig, [ax0, ax1] = plt.subplots(ncols=2, squeeze=True, figsize=[15, 5])\n\npoints_x = [100, 100, 100]\npoints_y = [25, 50, 75] \ncolors = ['red', 'orange', 'magenta'] \n\nax0.imshow(av_map)\nax0.scatter(points_x, points_y, color=colors)\nax0.set_title(h5_basenames[0])\n\nax1.set_xlabel(r'$2\\theta$')\nax1.set_ylabel('Intensity') \n\nfor xi, yi, ci in zip(points_x, points_y, colors): \n    ax1.plot(two_theta, diffmap[yi, xi], color=ci, label=f'Diffractogram at: ({xi}, {yi})')\n\nax1.legend();\n\n\n\n\n\n\n\n\n\nIn order to familiarize ourselves with all 9 samples, let’s plot all averaged diffraction maps in the next plot.\n\n\nCode\n# compute average intensity maps for all diffraction map cubes \naverage_maps = [] \nfor h5_file in h5_files: \n    _, diffmap = extract_diffmap(h5_file)\n    av_map = np.average(diffmap, axis=2) \n    average_maps.append(av_map) \n\n# and plot them \nfig, axs = plt.subplots(nrows=3, ncols=3, figsize=[12, 12])\naxs = axs.flatten()\n\nfor i, av_map in enumerate(average_maps): \n    axs[i].imshow(av_map)\n    axs[i].set_title(f'[{i}]')\n\n\n\n\n\n\n\n\n\nGiven the outcomes above we can refactor this code into our first functions in the this xrd4u package.",
-    "crumbs": [
-      "Extracting diffractogram map data from hdf5 files"
-    ]
-  },
-  {
-    "objectID": "03_extracting-diffractogram-data-from-hdf5-files.html#functions",
-    "href": "03_extracting-diffractogram-data-from-hdf5-files.html#functions",
-    "title": "Extracting diffractogram map data from hdf5 files",
-    "section": "FUNCTIONS",
-    "text": "FUNCTIONS\n\n\nCode\n%%writefile ../src/xrd4u/hdf5.py \nimport h5py \nimport re \nimport numpy as np \n\ndef extract_diffmap(h5_file, rotate=True, verbose=False): \n    '''Extract diffraction map `diffmap` and `two_theta` arrays from `h5_file`\n    \n    Returns: `two_theta`, `diffmap`\n    '''\n\n    INTENSITY_PTRN = '.*eiger_diffmap.*intensity$' # should match both batches\n    TWOTHETA_PTRN = '.*eiger_diffmap.*2th$' # idem \n    TRANSPOSE = [1, 0, 2] # rotate 90 degrees to match microscopy images\n\n    with h5py.File(h5_file, mode='r') as fh: \n\n        list_of_names = []\n        fh.visit(list_of_names.append)\n    \n        # slightly elaborate way to select correct \n        # datasets for both first and second batch  \n        intensity_name = None\n        two_theta_name = None\n        for i, name in enumerate(list_of_names): \n            if re.match(INTENSITY_PTRN, name): \n                intensity_name = name \n            if re.match(TWOTHETA_PTRN, name): \n                two_theta_name = name \n                \n        assert intensity_name, f'Can not find dataset with pattern \"{INTENSITY_PTRN}\" in {h5_file}:\\n\\n {list_of_names}'  \n        assert two_theta_name, f'Can not find dataset with pattern \"{TWOTHETA_PTRN}\" in {h5_file}:\\n\\n {list_of_names}'  \n    \n        # read datasets \n        diffmap = np.array(fh[intensity_name]) \n        two_theta = np.array(fh[two_theta_name])\n\n        # rotate map \n        if rotate: \n            diffmap = diffmap.transpose(TRANSPOSE) \n\n        if verbose: \n            print(f'Extracted:\\n\"{two_theta_name}\": shape={two_theta.shape}\\n\"{intensity_name}\": shape={diffmap.shape}')\n\n    return two_theta, diffmap  \n\n\nOverwriting ../src/xrd4u/hdf5.py",
-    "crumbs": [
-      "Extracting diffractogram map data from hdf5 files"
-    ]
-  },
-  {
-    "objectID": "01_the-steep-road-ahead.html",
-    "href": "01_the-steep-road-ahead.html",
-    "title": "Our roadmap",
-    "section": "",
-    "text": "Ok, let’s take a deep breath. We can do this. Let’s try to make sense of the XRD data generated by our friendly colleagues at ESRF. We need to figure out a great number of intermediate steps.\n\nStill need to figure out how to download the data with globus.\n\nExtracting diffractogram cubes from the HDF5 .h5 files\nDownload CIF crystal structures\nMore stuff",
-    "crumbs": [
-      "Our roadmap"
+      "Downloading from the data portal"
     ]
   },
   {
@@ -60,13 +30,53 @@
     ]
   },
   {
-    "objectID": "02_downloading-from-the-data-portal.html",
-    "href": "02_downloading-from-the-data-portal.html",
-    "title": "Downloading from the data portal",
+    "objectID": "01_the-steep-road-ahead.html",
+    "href": "01_the-steep-road-ahead.html",
+    "title": "Our roadmap",
     "section": "",
-    "text": "Not so easy. Struggling with GlobusPersonalConnector…",
+    "text": "Ok, let’s take a deep breath. We can do this. Let’s try to make sense of the XRD data generated by our friendly colleagues at ESRF. We need to figure out a great number of intermediate steps.\n\nStill need to figure out how to download the data with globus.\n\nExtracting diffractogram cubes from the HDF5 .h5 files\nDownload CIF crystal structures\nMore stuff",
     "crumbs": [
-      "Downloading from the data portal"
+      "Our roadmap"
+    ]
+  },
+  {
+    "objectID": "03_extracting-diffractogram-data-from-hdf5-files.html",
+    "href": "03_extracting-diffractogram-data-from-hdf5-files.html",
+    "title": "Extracting diffractogram map data from hdf5 files",
+    "section": "",
+    "text": "After some difficulties our second batch of data has been downloaded to our laboratory network, and uploaded to our Nextcloudserver today. Let’s take a look at the .h5 files in the second-batch folder on our Nextcloud server.\n\n\nCode\nfrom fairdatanow import DataViewer, login, filters \nimport os \nimport h5py \nimport re \n\nurl = 'https://laboppad.nl/xrd4u-project'\ndv = DataViewer(login(url), **filters(search='second-batch', extensions=['.h5']))\nh5_files = dv.download_filtered()\nh5_basenames = [os.path.basename(f) for f in h5_files] \nsample_names = [re.sub('_roi.*', '', bn) for bn in h5_basenames]\nfor i, bn in enumerate(h5_basenames): \n    print(f'[{i}] {bn}')\n\n\n\n\n\n\n\n\n\n\n\n\n  \n\n\n\n\nConnection with nextcloud server is ok.\nReady with downloading 9 selected remote files to local cache: /home/frank/.cache/fairdatanow                                                                      \n[0] IVW_78p3-X9_roi122002_140835.h5\n[1] IVW_94p3-x1_roi122017_140886.h5\n[2] IVW_101p213-5_roi122003_140838.h5\n[3] IVW_1542MK-01b_roi122018_140888.h5\n[4] IVW_1543MK-01_roi122004_140841.h5\n[5] IVW_0332044-2_roi122020_140890.h5\n[6] IVW_A359-5_roi122016_140884.h5\n[7] IVW_A362-7_roi122021_140893.h5\n[8] IVW_A364-3_roi122001_140832.h5\n\n\nThese HDF5 (.h5) files are containers with an internal tree structure with datasets. With the .visit() method we can print a list of datasets as follows:\n\n\nCode\nwith h5py.File(h5_files[0], mode='r') as fh: \n\n    list_of_names = []\n    fh.visit(list_of_names.append)\n\nfor dataset in list_of_names: \n    print(dataset)\n\n\n1.1\n1.1/eiger_average\n1.1/eiger_average/average\n1.1/eiger_average/average/2th\n1.1/eiger_average/average/average_intensity\n1.1/eiger_average/average/reference_hydrocerussite\n1.1/eiger_diffmap\n1.1/eiger_diffmap/configuration\n1.1/eiger_diffmap/configuration/data\n1.1/eiger_diffmap/configuration/type\n1.1/eiger_diffmap/diffmap\n1.1/eiger_diffmap/diffmap/2th\n1.1/eiger_diffmap/diffmap/intensity\n1.1/eiger_diffmap/diffmap/map\n1.1/eiger_diffmap/diffmap/xpoints\n1.1/eiger_diffmap/diffmap/ypoints\n1.1/eiger_diffmap/dim0\n1.1/eiger_diffmap/dim1\n1.1/eiger_diffmap/dim2\n1.1/eiger_diffmap/mask_file\n1.1/eiger_diffmap/offset\n1.1/eiger_integrate\n1.1/eiger_integrate/configuration\n1.1/eiger_integrate/configuration/data\n1.1/eiger_integrate/configuration/type\n1.1/eiger_integrate/integrated\n1.1/eiger_integrate/integrated/2th\n1.1/eiger_integrate/integrated/intensity\n1.1/eiger_integrate/integrated/points\n1.1/eiger_integrate/program\n1.1/eiger_integrate/version\n1.1/measurement",
+    "crumbs": [
+      "Extracting diffractogram map data from hdf5 files"
+    ]
+  },
+  {
+    "objectID": "03_extracting-diffractogram-data-from-hdf5-files.html#fetching-the-data",
+    "href": "03_extracting-diffractogram-data-from-hdf5-files.html#fetching-the-data",
+    "title": "Extracting diffractogram map data from hdf5 files",
+    "section": "",
+    "text": "After some difficulties our second batch of data has been downloaded to our laboratory network, and uploaded to our Nextcloudserver today. Let’s take a look at the .h5 files in the second-batch folder on our Nextcloud server.\n\n\nCode\nfrom fairdatanow import DataViewer, login, filters \nimport os \nimport h5py \nimport re \n\nurl = 'https://laboppad.nl/xrd4u-project'\ndv = DataViewer(login(url), **filters(search='second-batch', extensions=['.h5']))\nh5_files = dv.download_filtered()\nh5_basenames = [os.path.basename(f) for f in h5_files] \nsample_names = [re.sub('_roi.*', '', bn) for bn in h5_basenames]\nfor i, bn in enumerate(h5_basenames): \n    print(f'[{i}] {bn}')\n\n\n\n\n\n\n\n\n\n\n\n\n  \n\n\n\n\nConnection with nextcloud server is ok.\nReady with downloading 9 selected remote files to local cache: /home/frank/.cache/fairdatanow                                                                      \n[0] IVW_78p3-X9_roi122002_140835.h5\n[1] IVW_94p3-x1_roi122017_140886.h5\n[2] IVW_101p213-5_roi122003_140838.h5\n[3] IVW_1542MK-01b_roi122018_140888.h5\n[4] IVW_1543MK-01_roi122004_140841.h5\n[5] IVW_0332044-2_roi122020_140890.h5\n[6] IVW_A359-5_roi122016_140884.h5\n[7] IVW_A362-7_roi122021_140893.h5\n[8] IVW_A364-3_roi122001_140832.h5\n\n\nThese HDF5 (.h5) files are containers with an internal tree structure with datasets. With the .visit() method we can print a list of datasets as follows:\n\n\nCode\nwith h5py.File(h5_files[0], mode='r') as fh: \n\n    list_of_names = []\n    fh.visit(list_of_names.append)\n\nfor dataset in list_of_names: \n    print(dataset)\n\n\n1.1\n1.1/eiger_average\n1.1/eiger_average/average\n1.1/eiger_average/average/2th\n1.1/eiger_average/average/average_intensity\n1.1/eiger_average/average/reference_hydrocerussite\n1.1/eiger_diffmap\n1.1/eiger_diffmap/configuration\n1.1/eiger_diffmap/configuration/data\n1.1/eiger_diffmap/configuration/type\n1.1/eiger_diffmap/diffmap\n1.1/eiger_diffmap/diffmap/2th\n1.1/eiger_diffmap/diffmap/intensity\n1.1/eiger_diffmap/diffmap/map\n1.1/eiger_diffmap/diffmap/xpoints\n1.1/eiger_diffmap/diffmap/ypoints\n1.1/eiger_diffmap/dim0\n1.1/eiger_diffmap/dim1\n1.1/eiger_diffmap/dim2\n1.1/eiger_diffmap/mask_file\n1.1/eiger_diffmap/offset\n1.1/eiger_integrate\n1.1/eiger_integrate/configuration\n1.1/eiger_integrate/configuration/data\n1.1/eiger_integrate/configuration/type\n1.1/eiger_integrate/integrated\n1.1/eiger_integrate/integrated/2th\n1.1/eiger_integrate/integrated/intensity\n1.1/eiger_integrate/integrated/points\n1.1/eiger_integrate/program\n1.1/eiger_integrate/version\n1.1/measurement",
+    "crumbs": [
+      "Extracting diffractogram map data from hdf5 files"
+    ]
+  },
+  {
+    "objectID": "03_extracting-diffractogram-data-from-hdf5-files.html#extracting-the-data",
+    "href": "03_extracting-diffractogram-data-from-hdf5-files.html#extracting-the-data",
+    "title": "Extracting diffractogram map data from hdf5 files",
+    "section": "Extracting the data",
+    "text": "Extracting the data\nIn order to extract the diffractogram map data from the hdf5 file, you can use the extract_diffmap() function as follows.\n\n\nCode\nfrom xrd4u import extract_diffmap\n\ntwo_theta, diffmap = extract_diffmap(h5_files[0], verbose=True)\n\n\nExtracted:\n\"1.1/eiger_diffmap/diffmap/2th\": shape=(2000,)\n\"1.1/eiger_diffmap/diffmap/intensity\": shape=(225, 275, 2000)\n\n\nTo get an idea about this data let’s plot the average intensity at each pixel of the of the diffraction map and pick three points to see how the diffractogram looks like.\n\n\nCode\nimport numpy as np \nimport matplotlib.pyplot as plt\n\nav_map = np.average(diffmap, axis=2)\n\nfig, [ax0, ax1] = plt.subplots(ncols=2, squeeze=True, figsize=[15, 5])\n\npoints_x = [100, 100, 100]\npoints_y = [25, 50, 75] \ncolors = ['red', 'orange', 'magenta'] \n\nax0.imshow(av_map)\nax0.scatter(points_x, points_y, color=colors)\nax0.set_title(h5_basenames[0])\n\nax1.set_xlabel(r'$2\\theta$')\nax1.set_ylabel('Intensity') \n\nfor xi, yi, ci in zip(points_x, points_y, colors): \n    ax1.plot(two_theta, diffmap[yi, xi], color=ci, label=f'Diffractogram at: ({xi}, {yi})')\n\nax1.legend();\n\n\n\n\n\n\n\n\n\nIn order to familiarize ourselves with all 9 samples, let’s plot all averaged diffraction maps in the next plot.\n\n\nCode\n# compute average intensity maps for all diffraction map cubes \naverage_maps = [] \nfor h5_file in h5_files: \n    _, diffmap = extract_diffmap(h5_file)\n    av_map = np.average(diffmap, axis=2) \n    average_maps.append(av_map) \n\n# and plot them \nfig, axs = plt.subplots(nrows=3, ncols=3, figsize=[12, 12])\naxs = axs.flatten()\n\nfor i, av_map in enumerate(average_maps): \n    axs[i].imshow(av_map)\n    axs[i].set_title(f'[{i}] {sample_names[i]}')\n\n\n\n\n\n\n\n\n\nMm, we can see here that we need to substantially clean up these micro-XRD scan data before trying to identify crystallographic phases in these samples. See the next notebook.",
+    "crumbs": [
+      "Extracting diffractogram map data from hdf5 files"
+    ]
+  },
+  {
+    "objectID": "03_extracting-diffractogram-data-from-hdf5-files.html#functions",
+    "href": "03_extracting-diffractogram-data-from-hdf5-files.html#functions",
+    "title": "Extracting diffractogram map data from hdf5 files",
+    "section": "FUNCTIONS",
+    "text": "FUNCTIONS\n\n\nCode\n%%writefile ../src/xrd4u/hdf5.py \nimport h5py \nimport re \nimport numpy as np \n\ndef extract_diffmap(h5_file, rotate=True, verbose=False): \n    '''Extract diffraction map `diffmap` and `two_theta` arrays from `h5_file`\n    \n    Returns: `two_theta`, `diffmap`\n    '''\n\n    INTENSITY_PTRN = '.*eiger_diffmap.*intensity$' # should match both batches\n    TWOTHETA_PTRN = '.*eiger_diffmap.*2th$' # idem \n    TRANSPOSE = [1, 0, 2] # rotate 90 degrees to match microscopy images\n\n    with h5py.File(h5_file, mode='r') as fh: \n\n        list_of_names = []\n        fh.visit(list_of_names.append)\n    \n        # slightly elaborate way to select correct \n        # datasets for both first and second batch  \n        intensity_name = None\n        two_theta_name = None\n        for i, name in enumerate(list_of_names): \n            if re.match(INTENSITY_PTRN, name): \n                intensity_name = name \n            if re.match(TWOTHETA_PTRN, name): \n                two_theta_name = name \n                \n        assert intensity_name, f'Can not find dataset with pattern \"{INTENSITY_PTRN}\" in {h5_file}:\\n\\n {list_of_names}'  \n        assert two_theta_name, f'Can not find dataset with pattern \"{TWOTHETA_PTRN}\" in {h5_file}:\\n\\n {list_of_names}'  \n    \n        # read datasets \n        diffmap = np.array(fh[intensity_name]) \n        two_theta = np.array(fh[two_theta_name])\n\n        # rotate map \n        if rotate: \n            diffmap = diffmap.transpose(TRANSPOSE) \n\n        if verbose: \n            print(f'Extracted:\\n\"{two_theta_name}\": shape={two_theta.shape}\\n\"{intensity_name}\": shape={diffmap.shape}')\n\n    return two_theta, diffmap  \n\n\nOverwriting ../src/xrd4u/hdf5.py",
+    "crumbs": [
+      "Extracting diffractogram map data from hdf5 files"
     ]
   }
 ]

@@ -1,0 +1,72 @@
+---
+title: Cleaning up
+jupyter:
+  jupytext:
+    text_representation:
+      extension: .qmd
+      format_name: quarto
+      format_version: '1.0'
+      jupytext_version: 1.19.7
+  kernelspec:
+    display_name: Python 3 (ipykernel)
+    language: python
+    name: python3
+---
+
+In the previous notebook we saw that samples `[2]` and `[5]` show a pretty bad discontinuity that we now need to fix first. 
+
+```{python}
+from fairdatanow import DataViewer, login, filters 
+import os 
+import re 
+import matplotlib.pyplot as plt
+import numpy as np 
+from xrd4u import extract_diffmap 
+
+# download .h5 files to cache 
+url = 'https://laboppad.nl/xrd4u-project'
+dv = DataViewer(login(url), **filters(search='second-batch', extensions=['.h5']))
+h5_files = dv.download_filtered()
+h5_basenames = [os.path.basename(f) for f in h5_files] 
+h5_samplenames = [re.sub('_roi.*', '', bn) for bn in h5_basenames]
+
+# compute arrays 
+diffmaps_list = [] 
+two_thetas_list = [] 
+
+for f in h5_files: 
+    two_theta, diffmap = extract_diffmap(f)
+    diffmaps_list.append(diffmap)
+    two_thetas_list.append(two_theta) 
+ 
+average_maps = [np.average(diffmap, axis=2) for diffmap in diffmaps_list]  
+
+# create plots 
+fig, axs = plt.subplots(ncols=2, figsize=[12, 12])  
+[ax0, ax1] = axs.flatten()
+
+ax0.imshow(average_maps[2]) 
+ax0.set_title(f'[2] {h5_samplenames[2]}') 
+
+ax1.imshow(average_maps[5])#, extent=[60, 70, 80, 50]) 
+ax1.set_title(f'[5] {h5_samplenames[5]}');  
+
+# points in diffmap 5 
+points_x = [50, 100]
+points_y = [25, 25] 
+colors = ['red', 'orange']
+two_theta = two_thetas_list[5]
+diffmap = diffmaps_list[5]
+
+ax1.scatter(points_x, points_y, color=colors)
+```
+
+Let's take a look at the diffractograms at two distinct points. 
+
+```{python}
+fig, ax = plt.subplots()
+
+for xi, yi in zip(points_x, points_y): 
+    ax.plot(two_theta, diffmap[yi, xi])
+```
+

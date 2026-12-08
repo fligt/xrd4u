@@ -20,16 +20,31 @@ After some difficulties our second batch of data has been downloaded to our labo
 ```{python}
 from fairdatanow import DataViewer, login, filters 
 import os 
+import h5py 
+import re 
 
 url = 'https://laboppad.nl/xrd4u-project'
 dv = DataViewer(login(url), **filters(search='second-batch', extensions=['.h5']))
 h5_files = dv.download_filtered()
 h5_basenames = [os.path.basename(f) for f in h5_files] 
+sample_names = [re.sub('_roi.*', '', bn) for bn in h5_basenames]
 for i, bn in enumerate(h5_basenames): 
     print(f'[{i}] {bn}')
 ```
 
-## A first look 
+These HDF5 (.h5) files are containers with an internal tree structure with datasets. With the `.visit()` method we can print a list of datasets as follows:    
+
+```{python}
+with h5py.File(h5_files[0], mode='r') as fh: 
+
+    list_of_names = []
+    fh.visit(list_of_names.append)
+
+for dataset in list_of_names: 
+    print(dataset)
+```
+
+## Extracting the data 
 
 In order to extract the diffractogram map data from the hdf5 file, you can use the `extract_diffmap()` function as follows. 
 
@@ -82,10 +97,10 @@ axs = axs.flatten()
 
 for i, av_map in enumerate(average_maps): 
     axs[i].imshow(av_map)
-    axs[i].set_title(f'[{i}]')
+    axs[i].set_title(f'[{i}] {sample_names[i]}')
 ```
 
-Given the outcomes above we can refactor this code into our first functions in the this `xrd4u` package. 
+Mm, we can see here that we need to substantially clean up these micro-XRD scan data before trying to identify crystallographic phases in these samples. See the next notebook. 
 
 ## FUNCTIONS 
 
@@ -137,4 +152,3 @@ def extract_diffmap(h5_file, rotate=True, verbose=False):
     return two_theta, diffmap  
     
 ```
-
