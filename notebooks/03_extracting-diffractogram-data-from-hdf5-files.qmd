@@ -1,5 +1,5 @@
 ---
-title: Extracting diffractogram data from hdf5 files
+title: Extracting diffractogram map data from hdf5 files
 jupyter:
   jupytext:
     text_representation:
@@ -13,70 +13,128 @@ jupyter:
     name: python3
 ---
 
-After some difficulties our second batch of data has been downloaded to our laboratory network today. Let's take a look at `.h5` files in the `second-batch` folder. 
+## Fetching the data
+
+After some difficulties our second batch of data has been downloaded to our laboratory network, and uploaded to our Nextcloudserver today. Let's take a look at the `.h5` files in the `second-batch` folder on our Nextcloud server. 
 
 ```{python}
-from glob import glob
+from fairdatanow import DataViewer, login, filters 
 import os 
-import h5py
-import numpy as np
+
+url = 'https://laboppad.nl/xrd4u-project'
+dv = DataViewer(login(url), **filters(search='second-batch', extensions=['.h5']))
+h5_files = dv.download_filtered()
+h5_basenames = [os.path.basename(f) for f in h5_files] 
+for i, bn in enumerate(h5_basenames): 
+    print(f'[{i}] {bn}')
+```
+
+## A first look 
+
+In order to extract the diffractogram map data from the hdf5 file, you can use the `extract_diffmap()` function as follows. 
+
+```{python}
+from xrd4u import extract_diffmap
+
+two_theta, diffmap = extract_diffmap(h5_files[0], verbose=True)
+```
+
+To get an idea about this data let's plot the average intensity at each pixel of the of the diffraction map and pick three points to see how the diffractogram looks like. 
+
+```{python}
+import numpy as np 
 import matplotlib.pyplot as plt
 
-second_batch = '/media/frank/lonprojecten/2024-827_Mondriaan-micro-XRD-met-Inez/data/XRD/second-batch' 
+av_map = np.average(diffmap, axis=2)
 
-h5_files = glob(f'{second_batch}/**/*.h5', recursive=True)
-for i, fn in enumerate(h5_files): 
-    print(f'[{i}] {os.path.basename(fn)}')
+fig, [ax0, ax1] = plt.subplots(ncols=2, squeeze=True, figsize=[15, 5])
+
+points_x = [100, 100, 100]
+points_y = [25, 50, 75] 
+colors = ['red', 'orange', 'magenta'] 
+
+ax0.imshow(av_map)
+ax0.scatter(points_x, points_y, color=colors)
+ax0.set_title(h5_basenames[0])
+
+ax1.set_xlabel(r'$2\theta$')
+ax1.set_ylabel('Intensity') 
+
+for xi, yi, ci in zip(points_x, points_y, colors): 
+    ax1.plot(two_theta, diffmap[yi, xi], color=ci, label=f'Diffractogram at: ({xi}, {yi})')
+
+ax1.legend();
 ```
 
-Ok, now let's take a look at the content of the first hdf5 container file in this list. 
+In order to familiarize ourselves with all 9 samples, let's plot all averaged diffraction maps in the next plot.  
 
 ```{python}
-fh = h5py.File(h5_files[0], mode='r')
+# compute average intensity maps for all diffraction map cubes 
+average_maps = [] 
+for h5_file in h5_files: 
+    _, diffmap = extract_diffmap(h5_file)
+    av_map = np.average(diffmap, axis=2) 
+    average_maps.append(av_map) 
 
-list_of_names = []
-fh.visit(list_of_names.append)
-list_of_names
-```
+# and plot them 
+fig, axs = plt.subplots(nrows=3, ncols=3, figsize=[12, 12])
+axs = axs.flatten()
 
-Ok, nice. This data might still seem pretty raw to you. However, thanks to our colleagues at ESRF this HDF5 file contains a cube of nicely averaged diffractograms. 
-
-In the previous batch of .h5 files we figured that we had to look at the `eiger_diffmap/result/2th` and `eiger_diffmap/result/intensity` datasets. However, in this second batch we do not find datasets with exactly these names. **Need to consult our colleagues to make sure which ones we need. What exactly is a diffmap?**
-
-Each pixel contains a diffractogram or 'spectrum'. Let's explore the data in a few plots.
-
-```{python}
-intensity = np.array(fh['1.1/eiger_diffmap/diffmap/intensity']) 
-x = np.array(fh['1.1/eiger_diffmap/diffmap/2th'])
-
-intensity = intensity.transpose([1, 0, 2]) #rotate 90 degrees to match microscopy images
-h, w, d = intensity.shape
-
-sum_spectrum = np.average(intensity.reshape([-1, d]), axis=0)
-min_spectrum = np.min(intensity.reshape([-1, d]), axis=0)
-
-fig, [ax, ax1] = plt.subplots(ncols=2, squeeze=True, figsize=[15, 5])
-
-
-ax.plot(x, intensity[30, 30], color='r')
-ax.set_title('Diffractogram at xy=(30, 30)')
-ax.set_xlabel(r'2$\theta$')
-
-ax1.plot(x, sum_spectrum)
-ax1.plot(x, min_spectrum, color='g')
-ax1.set_title('Sum and min diffractogram')
-ax1.set_xlabel(r'2$\theta$');
-```
-
-Let's have a look at the 'sum map'.
-
-```{python}
-sum_map = np.sum(intensity, axis=2)
-
-fig, ax = plt.subplots(figsize=[10, 10])
-ax.imshow(sum_map)
-ax.scatter(30, 30, color='r')
-ax.set_title(f'Sum map for: {os.path.basename(h5_files[0])}');
+for i, av_map in enumerate(average_maps): 
+    axs[i].imshow(av_map)
+    axs[i].set_title(f'[{i}]')
 ```
 
 Given the outcomes above we can refactor this code into our first functions in the this `xrd4u` package. 
+
+## FUNCTIONS 
+
+```{python}
+%%writefile ../src/xrd4u/hdf5.py 
+import h5py 
+import re 
+import numpy as np 
+
+def extract_diffmap(h5_file, rotate=True, verbose=False): 
+    '''Extract diffraction map `diffmap` and `two_theta` arrays from `h5_file`
+    
+    Returns: `two_theta`, `diffmap`
+    '''
+
+    INTENSITY_PTRN = '.*eiger_diffmap.*intensity$' # should match both batches
+    TWOTHETA_PTRN = '.*eiger_diffmap.*2th$' # idem 
+    TRANSPOSE = [1, 0, 2] # rotate 90 degrees to match microscopy images
+
+    with h5py.File(h5_file, mode='r') as fh: 
+
+        list_of_names = []
+        fh.visit(list_of_names.append)
+    
+        # slightly elaborate way to select correct 
+        # datasets for both first and second batch  
+        intensity_name = None
+        two_theta_name = None
+        for i, name in enumerate(list_of_names): 
+            if re.match(INTENSITY_PTRN, name): 
+                intensity_name = name 
+            if re.match(TWOTHETA_PTRN, name): 
+                two_theta_name = name 
+                
+        assert intensity_name, f'Can not find dataset with pattern "{INTENSITY_PTRN}" in {h5_file}:\n\n {list_of_names}'  
+        assert two_theta_name, f'Can not find dataset with pattern "{TWOTHETA_PTRN}" in {h5_file}:\n\n {list_of_names}'  
+    
+        # read datasets 
+        diffmap = np.array(fh[intensity_name]) 
+        two_theta = np.array(fh[two_theta_name])
+
+        # rotate map 
+        if rotate: 
+            diffmap = diffmap.transpose(TRANSPOSE) 
+
+        if verbose: 
+            print(f'Extracted:\n"{two_theta_name}": shape={two_theta.shape}\n"{intensity_name}": shape={diffmap.shape}')
+
+    return two_theta, diffmap  
+    
+```
+

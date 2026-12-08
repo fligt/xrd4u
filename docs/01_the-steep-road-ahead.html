@@ -68,10 +68,6 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
-<meta name="mermaid-theme" content="neutral">
-<script src="site_libs/quarto-diagram/mermaid.min.js"></script>
-<script src="site_libs/quarto-diagram/mermaid-init.js"></script>
-<link href="site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
 
 <link rel="stylesheet" href="custom.css">
@@ -143,7 +139,7 @@ ul.task-list li input[type="checkbox"] {
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./03_extracting-diffractogram-data-from-hdf5-files.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Extracting diffractogram data from hdf5 files</span></a>
+ <span class="menu-text">Extracting diffractogram map data from hdf5 files</span></a>
   </div>
 </li>
     </ul>
@@ -182,31 +178,6 @@ ul.task-list li input[type="checkbox"] {
 <li><label><input type="checkbox">Download CIF crystal structures</label></li>
 <li><label><input type="checkbox">More stuff</label></li>
 </ul>
-<div class="cell" data-layout-align="default">
-<div class="cell-output-display">
-<div>
-<p></p><figure class="figure"><p></p>
-<div>
-<pre class="mermaid mermaid-js">flowchart TB
-  subgraph EXPERIMENTAL 
-    AA[Download from &lt;br&gt;globus data portal] --&gt; AB[Extract &lt;br&gt;diffractogram maps]  
-    AB --&gt; AC[Convert to Cu-Ka]
-    AC --&gt; AD[Map Segmentation] 
-    AD --&gt; AE[Phase diffractograms]
-  end
-  AE --&gt; AF[Match]
-  subgraph CRYSTALLOGRAPHY 
-    XA[Download CIFS] --&gt; XB[Compute &lt;br&gt;Diffractograms]
-  end
-  subgraph IDENTIFICATION 
-    XB --&gt; AF
-  end
-</pre>
-</div>
-<p></p></figure><p></p>
-</div>
-</div>
-</div>
 
 
 

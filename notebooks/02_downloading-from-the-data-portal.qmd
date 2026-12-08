@@ -14,4 +14,5 @@ jupyter:
     name: python3
 ---
 
-Not to easy... 
+Not so easy. Struggling with GlobusPersonalConnector... 
+
