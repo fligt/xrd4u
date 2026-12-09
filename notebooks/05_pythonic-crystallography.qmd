@@ -27,7 +27,6 @@ import re
 import os 
 import pandas as pd
 
-
 # download .cif files 
 url = 'https://laboppad.nl/xrd4u-project' 
 dv = DataViewer(login(url), **filters(search='amscd-cif-files', extensions=['.cif']))
@@ -42,19 +41,16 @@ cif_df = pd.DataFrame(data={'mineral': mineral_prefixes, 'cif_file': cif_files})
 
 unique_cifs = {} 
 for name in sorted(mineral_names): 
+    unique_cifs[name] = list(cif_df[cif_df['mineral']==name]['cif_file'])[0] 
 
-    unique_cifs[name] = list(cif_df[cif_df['mineral']==name]['cif_file'])[0]
+# print list 
+
+print('\nMinerals with corresponding .cif file:\n') 
+for name in unique_cifs.keys(): 
+    print(f'{name}: {os.path.basename(unique_cifs[name])}')
 ```
 
-```{python}
-unique_cifs
-```
-
-Following this [tutorial](https://www.scm.com/doc/PythonExamples/xrd/index.html) let's try to plot the diffraction pattern for *Greenockite*. 
-
-```{python}
-#list(cif_df[cif_df['mineral']=='Zincite']['cif_file'])
-```
+Following this [tutorial](https://www.scm.com/doc/PythonExamples/xrd/index.html) it is straightforward to compute the theoretical the diffraction pattern for *Greenockite*. Note that this pattern depends on the x-ray wavelength that was used for the measurement. It is common to use the copper Ka (CuKa) emission line wavelength. 
 
 ```{python}
 from pymatgen.core.structure import Structure
@@ -73,6 +69,6 @@ for xi, yi in zip(pattern.x, pattern.y):
     ax.vlines(x=xi, ymin=0, ymax=yi)
 
 ax.set_xlabel(r'2$\theta$')
-ax.set_title('XRD pattern Greenockite (CuKa)')
+ax.set_title('XRD pattern Greenockite (CuKa)'); 
 ```
 

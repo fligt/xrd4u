@@ -221,7 +221,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>A while ago I had a look into computing theoretical diffraction patterns based on online available open crystallography data and open source software. Let’s see how to get this working.</p>
 <p>On <a href="https://msaweb.org/resources/">Resources</a> section of the <a href="https://msaweb.org/">Mineralogical Society of America</a> you can access <a href="https://www.rruff.net/amcsd/">The Anerican Mineralogist Crystal Structure Database</a>. Via a web search form you can find individual records for thousands of crystal structures. For each record you can download a so called .cif file.</p>
 <p>All together Inez downloaded quite a few .cif files. Let’s take a look. It turns out that we have downloaded quite a few duplicate .cif files for the same mineral. Let’s ignore these duplicates pick only one .cif file per mineral.</p>
-<div id="def564ca" class="cell" data-execution_count="1">
+<div id="5d8196c2" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> fairdatanow <span class="im">import</span> DataViewer, login, filters </span>
@@ -229,23 +229,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os </span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># download .cif files </span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> <span class="st">'https://laboppad.nl/xrd4u-project'</span> </span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>dv <span class="op">=</span> DataViewer(login(url), <span class="op">**</span>filters(search<span class="op">=</span><span class="st">'amscd-cif-files'</span>, extensions<span class="op">=</span>[<span class="st">'.cif'</span>]))</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>cif_files <span class="op">=</span> dv.download_filtered() </span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># pick only the first cif file for each mineral </span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>cif_basenames <span class="op">=</span> [os.path.basename(f) <span class="cf">for</span> f <span class="kw">in</span> cif_files]</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>mineral_prefixes <span class="op">=</span> [re.sub(<span class="st">'_.*'</span>, <span class="st">''</span>, b) <span class="cf">for</span> b <span class="kw">in</span> cif_basenames]</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>mineral_names <span class="op">=</span> <span class="bu">list</span>(<span class="bu">set</span>(mineral_prefixes))</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>cif_df <span class="op">=</span> pd.DataFrame(data<span class="op">=</span>{<span class="st">'mineral'</span>: mineral_prefixes, <span class="st">'cif_file'</span>: cif_files})</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>unique_cifs <span class="op">=</span> {} </span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name <span class="kw">in</span> <span class="bu">sorted</span>(mineral_names): </span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># download .cif files </span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> <span class="st">'https://laboppad.nl/xrd4u-project'</span> </span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>dv <span class="op">=</span> DataViewer(login(url), <span class="op">**</span>filters(search<span class="op">=</span><span class="st">'amscd-cif-files'</span>, extensions<span class="op">=</span>[<span class="st">'.cif'</span>]))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>cif_files <span class="op">=</span> dv.download_filtered() </span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co"># pick only the first cif file for each mineral </span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>cif_basenames <span class="op">=</span> [os.path.basename(f) <span class="cf">for</span> f <span class="kw">in</span> cif_files]</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>mineral_prefixes <span class="op">=</span> [re.sub(<span class="st">'_.*'</span>, <span class="st">''</span>, b) <span class="cf">for</span> b <span class="kw">in</span> cif_basenames]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>mineral_names <span class="op">=</span> <span class="bu">list</span>(<span class="bu">set</span>(mineral_prefixes))</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>cif_df <span class="op">=</span> pd.DataFrame(data<span class="op">=</span>{<span class="st">'mineral'</span>: mineral_prefixes, <span class="st">'cif_file'</span>: cif_files})</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>unique_cifs <span class="op">=</span> {} </span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name <span class="kw">in</span> <span class="bu">sorted</span>(mineral_names): </span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    unique_cifs[name] <span class="op">=</span> <span class="bu">list</span>(cif_df[cif_df[<span class="st">'mineral'</span>]<span class="op">==</span>name][<span class="st">'cif_file'</span>])[<span class="dv">0</span>] </span>
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    unique_cifs[name] <span class="op">=</span> <span class="bu">list</span>(cif_df[cif_df[<span class="st">'mineral'</span>]<span class="op">==</span>name][<span class="st">'cif_file'</span>])[<span class="dv">0</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="co"># print list </span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'</span><span class="ch">\n</span><span class="st">Minerals with corresponding .cif file:</span><span class="ch">\n</span><span class="st">'</span>) </span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name <span class="kw">in</span> unique_cifs.keys(): </span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f'</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>os<span class="sc">.</span>path<span class="sc">.</span>basename(unique_cifs[name])<span class="sc">}</span><span class="ss">'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <script type="esms-options">{"shimMode": true}</script><style>*[data-root-id],
@@ -263,7 +267,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 .cell-output-ipywidget-background:has(> .lm-Widget > *[data-root-id]) {
   background-color: transparent !important;
 }
-</style><div id="60563210-a4da-4504-8710-8e06051390a2" role="alert" hidden=""></div>
+</style><div id="816db852-c26c-4625-95b5-f6c72d273ca8" role="alert" hidden=""></div>
 </div>
 <div class="cell-output cell-output-display">
 <script type="application/javascript">
@@ -395,7 +399,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     if (!live_notebook) {
       return;
     }
-    const element = document.getElementById("60563210-a4da-4504-8710-8e06051390a2");
+    const element = document.getElementById("816db852-c26c-4625-95b5-f6c72d273ca8");
     if (element == null || !element.hidden) {
       return;
     }
@@ -1137,12 +1141,12 @@ if (window.Jupyter !== undefined) {
 </script>
 </div>
 <div class="cell-output cell-output-display">
-<div id="48bf0130-990a-4823-b4cd-6fc1bf308d3a">
-  <div id="c66ffdc1-ccc8-4da7-bcf7-6f1864cd5bba" data-root-id="48bf0130-990a-4823-b4cd-6fc1bf308d3a" style="display: contents;"></div>
+<div id="2196fd9c-983a-4623-8f8d-6b4adbe038b6">
+  <div id="c33f2c75-139d-4e8e-8051-8970caacee41" data-root-id="2196fd9c-983a-4623-8f8d-6b4adbe038b6" style="display: contents;"></div>
 </div>
 <script type="application/javascript">(function(root) {
-  var docs_json = {"9e3c7a8f-959f-4ab7-b7a4-986ecb332762":{"version":"3.10.2","title":"Bokeh Application","config":{"type":"object","name":"DocumentConfig","id":"b225f73f-560f-426c-abe1-1a171fc9ef2c","attributes":{"notifications":{"type":"object","name":"Notifications","id":"e7dfc22c-fa0f-45c5-9864-6f247474020a"}}},"roots":[{"type":"object","name":"panel.models.browser.BrowserInfo","id":"48bf0130-990a-4823-b4cd-6fc1bf308d3a"},{"type":"object","name":"panel.models.comm_manager.CommManager","id":"3b8f3b86-367f-4a30-94b6-e24facdcf8bf","attributes":{"plot_id":"48bf0130-990a-4823-b4cd-6fc1bf308d3a","comm_id":"50ae225bec504b57ab87215dc35dbb94","client_comm_id":"5704947f129b431395704e0423d78b34"}}],"defs":[{"type":"model","name":"ReactiveHTML1"},{"type":"model","name":"FlexBox1","properties":[{"name":"align_content","kind":"Any","default":"flex-start"},{"name":"align_items","kind":"Any","default":"flex-start"},{"name":"flex_direction","kind":"Any","default":"row"},{"name":"flex_wrap","kind":"Any","default":"wrap"},{"name":"gap","kind":"Any","default":""},{"name":"justify_content","kind":"Any","default":"flex-start"}]},{"type":"model","name":"FloatPanel1","properties":[{"name":"config","kind":"Any","default":{"type":"map"}},{"name":"contained","kind":"Any","default":true},{"name":"position","kind":"Any","default":"right-top"},{"name":"offsetx","kind":"Any","default":null},{"name":"offsety","kind":"Any","default":null},{"name":"theme","kind":"Any","default":"primary"},{"name":"status","kind":"Any","default":"normalized"}]},{"type":"model","name":"GridStack1","properties":[{"name":"ncols","kind":"Any","default":null},{"name":"nrows","kind":"Any","default":null},{"name":"allow_resize","kind":"Any","default":true},{"name":"allow_drag","kind":"Any","default":true},{"name":"state","kind":"Any","default":[]}]},{"type":"model","name":"Swipe1","properties":[{"name":"slider_width","kind":"Any","default":5},{"name":"slider_color","kind":"Any","default":"black"},{"name":"start","kind":"Any","default":0},{"name":"end","kind":"Any","default":100},{"name":"value","kind":"Any","default":50}]},{"type":"model","name":"DebuggerButtons1","properties":[{"name":"terminal_output","kind":"Any","default":""},{"name":"debug_name","kind":"Any","default":""},{"name":"clears","kind":"Any","default":0}]},{"type":"model","name":"ReactiveESM1","properties":[{"name":"esm_constants","kind":"Any","default":{"type":"map"}}]},{"type":"model","name":"JSComponent1","properties":[{"name":"esm_constants","kind":"Any","default":{"type":"map"}}]},{"type":"model","name":"ReactComponent1","properties":[{"name":"use_shadow_dom","kind":"Any","default":true},{"name":"esm_constants","kind":"Any","default":{"type":"map"}}]},{"type":"model","name":"AnyWidgetComponent1","properties":[{"name":"use_shadow_dom","kind":"Any","default":true},{"name":"esm_constants","kind":"Any","default":{"type":"map"}}]},{"type":"model","name":"FastWrapper1","properties":[{"name":"object","kind":"Any","default":null},{"name":"style","kind":"Any","default":null}]},{"type":"model","name":"NotificationArea1","properties":[{"name":"js_events","kind":"Any","default":{"type":"map"}},{"name":"max_notifications","kind":"Any","default":5},{"name":"notifications","kind":"Any","default":[]},{"name":"position","kind":"Any","default":"bottom-right"},{"name":"_clear","kind":"Any","default":0},{"name":"types","kind":"Any","default":[{"type":"map","entries":[["type","warning"],["background","#ffc107"],["icon",{"type":"map","entries":[["className","fas fa-exclamation-triangle"],["tagName","i"],["color","white"]]}]]},{"type":"map","entries":[["type","info"],["background","#007bff"],["icon",{"type":"map","entries":[["className","fas fa-info-circle"],["tagName","i"],["color","white"]]}]]}]}]},{"type":"model","name":"Notification","properties":[{"name":"background","kind":"Any","default":null},{"name":"duration","kind":"Any","default":3000},{"name":"icon","kind":"Any","default":null},{"name":"message","kind":"Any","default":""},{"name":"notification_type","kind":"Any","default":null},{"name":"_rendered","kind":"Any","default":false},{"name":"_destroyed","kind":"Any","default":false}]},{"type":"model","name":"TemplateActions1","properties":[{"name":"open_modal","kind":"Any","default":0},{"name":"close_modal","kind":"Any","default":0}]},{"type":"model","name":"BootstrapTemplateActions1","properties":[{"name":"open_modal","kind":"Any","default":0},{"name":"close_modal","kind":"Any","default":0}]},{"type":"model","name":"TemplateEditor1","properties":[{"name":"layout","kind":"Any","default":[]}]},{"type":"model","name":"MaterialTemplateActions1","properties":[{"name":"open_modal","kind":"Any","default":0},{"name":"close_modal","kind":"Any","default":0}]},{"type":"model","name":"ChatCopyIcon1","properties":[{"name":"fill","kind":"Any","default":"none"},{"name":"_synced","kind":"Any","default":null},{"name":"_request_sync","kind":"Any","default":0}]}]}};
-  var render_items = [{"docid":"9e3c7a8f-959f-4ab7-b7a4-986ecb332762","roots":{"48bf0130-990a-4823-b4cd-6fc1bf308d3a":"c66ffdc1-ccc8-4da7-bcf7-6f1864cd5bba"},"root_ids":["48bf0130-990a-4823-b4cd-6fc1bf308d3a"]}];
+  var docs_json = {"dfe2498f-1915-4900-a8b2-a4ae568cad69":{"version":"3.10.2","title":"Bokeh Application","config":{"type":"object","name":"DocumentConfig","id":"10c663cf-afa9-44f1-a000-4a43fad6bc80","attributes":{"notifications":{"type":"object","name":"Notifications","id":"cbdf6a49-5143-47a8-abb3-9062dfe68e3c"}}},"roots":[{"type":"object","name":"panel.models.browser.BrowserInfo","id":"2196fd9c-983a-4623-8f8d-6b4adbe038b6"},{"type":"object","name":"panel.models.comm_manager.CommManager","id":"601272e6-1bac-4558-a789-e0e781c76984","attributes":{"plot_id":"2196fd9c-983a-4623-8f8d-6b4adbe038b6","comm_id":"da6d2666399e434b904248cb87a11776","client_comm_id":"4ce471d60cae4a9a8d32b4ec4291eeba"}}],"defs":[{"type":"model","name":"ReactiveHTML1"},{"type":"model","name":"FlexBox1","properties":[{"name":"align_content","kind":"Any","default":"flex-start"},{"name":"align_items","kind":"Any","default":"flex-start"},{"name":"flex_direction","kind":"Any","default":"row"},{"name":"flex_wrap","kind":"Any","default":"wrap"},{"name":"gap","kind":"Any","default":""},{"name":"justify_content","kind":"Any","default":"flex-start"}]},{"type":"model","name":"FloatPanel1","properties":[{"name":"config","kind":"Any","default":{"type":"map"}},{"name":"contained","kind":"Any","default":true},{"name":"position","kind":"Any","default":"right-top"},{"name":"offsetx","kind":"Any","default":null},{"name":"offsety","kind":"Any","default":null},{"name":"theme","kind":"Any","default":"primary"},{"name":"status","kind":"Any","default":"normalized"}]},{"type":"model","name":"GridStack1","properties":[{"name":"ncols","kind":"Any","default":null},{"name":"nrows","kind":"Any","default":null},{"name":"allow_resize","kind":"Any","default":true},{"name":"allow_drag","kind":"Any","default":true},{"name":"state","kind":"Any","default":[]}]},{"type":"model","name":"Swipe1","properties":[{"name":"slider_width","kind":"Any","default":5},{"name":"slider_color","kind":"Any","default":"black"},{"name":"start","kind":"Any","default":0},{"name":"end","kind":"Any","default":100},{"name":"value","kind":"Any","default":50}]},{"type":"model","name":"DebuggerButtons1","properties":[{"name":"terminal_output","kind":"Any","default":""},{"name":"debug_name","kind":"Any","default":""},{"name":"clears","kind":"Any","default":0}]},{"type":"model","name":"ReactiveESM1","properties":[{"name":"esm_constants","kind":"Any","default":{"type":"map"}}]},{"type":"model","name":"JSComponent1","properties":[{"name":"esm_constants","kind":"Any","default":{"type":"map"}}]},{"type":"model","name":"ReactComponent1","properties":[{"name":"use_shadow_dom","kind":"Any","default":true},{"name":"esm_constants","kind":"Any","default":{"type":"map"}}]},{"type":"model","name":"AnyWidgetComponent1","properties":[{"name":"use_shadow_dom","kind":"Any","default":true},{"name":"esm_constants","kind":"Any","default":{"type":"map"}}]},{"type":"model","name":"FastWrapper1","properties":[{"name":"object","kind":"Any","default":null},{"name":"style","kind":"Any","default":null}]},{"type":"model","name":"NotificationArea1","properties":[{"name":"js_events","kind":"Any","default":{"type":"map"}},{"name":"max_notifications","kind":"Any","default":5},{"name":"notifications","kind":"Any","default":[]},{"name":"position","kind":"Any","default":"bottom-right"},{"name":"_clear","kind":"Any","default":0},{"name":"types","kind":"Any","default":[{"type":"map","entries":[["type","warning"],["background","#ffc107"],["icon",{"type":"map","entries":[["className","fas fa-exclamation-triangle"],["tagName","i"],["color","white"]]}]]},{"type":"map","entries":[["type","info"],["background","#007bff"],["icon",{"type":"map","entries":[["className","fas fa-info-circle"],["tagName","i"],["color","white"]]}]]}]}]},{"type":"model","name":"Notification","properties":[{"name":"background","kind":"Any","default":null},{"name":"duration","kind":"Any","default":3000},{"name":"icon","kind":"Any","default":null},{"name":"message","kind":"Any","default":""},{"name":"notification_type","kind":"Any","default":null},{"name":"_rendered","kind":"Any","default":false},{"name":"_destroyed","kind":"Any","default":false}]},{"type":"model","name":"TemplateActions1","properties":[{"name":"open_modal","kind":"Any","default":0},{"name":"close_modal","kind":"Any","default":0}]},{"type":"model","name":"BootstrapTemplateActions1","properties":[{"name":"open_modal","kind":"Any","default":0},{"name":"close_modal","kind":"Any","default":0}]},{"type":"model","name":"TemplateEditor1","properties":[{"name":"layout","kind":"Any","default":[]}]},{"type":"model","name":"MaterialTemplateActions1","properties":[{"name":"open_modal","kind":"Any","default":0},{"name":"close_modal","kind":"Any","default":0}]},{"type":"model","name":"ChatCopyIcon1","properties":[{"name":"fill","kind":"Any","default":"none"},{"name":"_synced","kind":"Any","default":null},{"name":"_request_sync","kind":"Any","default":0}]}]}};
+  var render_items = [{"docid":"dfe2498f-1915-4900-a8b2-a4ae568cad69","roots":{"2196fd9c-983a-4623-8f8d-6b4adbe038b6":"c33f2c75-139d-4e8e-8051-8970caacee41"},"root_ids":["2196fd9c-983a-4623-8f8d-6b4adbe038b6"]}];
   var docs = Object.values(docs_json)
   if (!docs) {
     return
@@ -1210,100 +1214,86 @@ if (window.Jupyter !== undefined) {
 </div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Connection with nextcloud server is ok.
-Ready with downloading 243 selected remote files to local cache: /home/frank/.cache/fairdatanow                                                                      </code></pre>
+Ready with downloading 243 selected remote files to local cache: /home/frank/.cache/fairdatanow                                                                      
+
+Minerals with corresponding .cif file:
+
+(CdSO4)3(H2O)8: (CdSO4)3(H2O)8_1010534.cif
+Anglesite: Anglesite_0000665.cif
+Aragonite: Aragonite_0000233.cif
+Barite: Barite_0000163.cif
+Baryte: Baryte_0000164.cif
+CadmiumChlorideHydrated: CadmiumChlorideHydrated_2106702.cif
+CadmiumChlorideHydrated25: CadmiumChlorideHydrated25_2106551.cif
+CadmiumHydroxyChloride: CadmiumHydroxyChloride_1010263.cif
+CadmiumHydroxySulphate: CadmiumHydroxySulphate_2107256.cif
+CadmiumOxalate: CadmiumOxalate_2012182.cif
+CadmiumSulphate: CadmiumSulphate_1533737.cif
+CadmiumSulphateHydroxyHydrated: CadmiumSulphateHydroxyHydrated_1525852.cif
+CadmiumSulphateMonohydrated: CadmiumSulphateMonohydrated_2241132.cif
+CadmiumSulphiteHydrated: CadmiumSulphiteHydrated_1541695.cif
+Calcite: Calcite_0000098.cif
+CdCl2: CdCl2_0011804.cif
+Cerussite: Cerussite_0006304.cif
+Dolomite: Dolomite_0000086.cif
+Glikinite: Glikinite_0020988.cif
+Greenockite: Greenockite_0011540.cif
+Hawleyite: Hawleyite_0000070.cif
+Huntite: Huntite_0001006.cif
+Hydrocerussite: Hydrocerussite_0009160.cif
+Lanarkite: Lanarkite_0010717.cif
+Magnesite: Magnesite_0000099.cif
+Na2 O3 S: Na2 O3 S_0017434.cif
+Na2 O4 S: Na2 O4 S_0017433.cif
+Otavite: Otavite_0000103.cif
+Pb3O2(CO3): Pb3O2(CO3)_0014552.cif
+Sclarite: Sclarite_01317.cif
+Scotlandite: Scotlandite_0015703.cif
+Shannonite: Shannonite_0014550.cif
+Sphalerite: Sphalerite_0000110.cif
+Thenardite: Thenardite_0005113.cif
+Vaterite: Vaterite_0004854.cif
+Wurtzite: Wurtzite_0015179.cif
+Wurtzite-10H: Wurtzite-10H_0000088.cif
+Wurtzite-15R: Wurtzite-15R_0015414.cif
+Wurtzite-2H: Wurtzite-2H_0010082.cif
+Wurtzite-4H: Wurtzite-4H_0005544.cif
+Wurtzite-6H: Wurtzite-6H_0000115.cif
+Wurtzite-8H: Wurtzite-8H_0000089.cif
+Zincite: Zincite_0005203.cif
+Zinkosite: Zinkosite_0009208.cif</code></pre>
 </div>
 </div>
-<div id="970482e7" class="cell" data-execution_count="2">
+<p>Following this <a href="https://www.scm.com/doc/PythonExamples/xrd/index.html">tutorial</a> it is straightforward to compute the theoretical the diffraction pattern for <em>Greenockite</em>. Note that this pattern depends on the x-ray wavelength that was used for the measurement. It is common to use the copper Ka (CuKa) emission line wavelength.</p>
+<div id="6ea89760" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>unique_cifs</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-<div class="cell-output cell-output-display" data-execution_count="2">
-<pre><code>{'(CdSO4)3(H2O)8': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/(CdSO4)3(H2O)8_1010534.cif',
- 'Anglesite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Anglesite_0000665.cif',
- 'Aragonite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Aragonite_0000233.cif',
- 'Barite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Barite_0000163.cif',
- 'Baryte': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Baryte_0000164.cif',
- 'CadmiumChlorideHydrated': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumChlorideHydrated_2106702.cif',
- 'CadmiumChlorideHydrated25': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumChlorideHydrated25_2106551.cif',
- 'CadmiumHydroxyChloride': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumHydroxyChloride_1010263.cif',
- 'CadmiumHydroxySulphate': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumHydroxySulphate_2107256.cif',
- 'CadmiumOxalate': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumOxalate_2012182.cif',
- 'CadmiumSulphate': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumSulphate_1533737.cif',
- 'CadmiumSulphateHydroxyHydrated': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumSulphateHydroxyHydrated_1525852.cif',
- 'CadmiumSulphateMonohydrated': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumSulphateMonohydrated_2241132.cif',
- 'CadmiumSulphiteHydrated': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumSulphiteHydrated_1541695.cif',
- 'Calcite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Calcite_0000098.cif',
- 'CdCl2': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CdCl2_0011804.cif',
- 'Cerussite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Cerussite_0006304.cif',
- 'Dolomite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Dolomite_0000086.cif',
- 'Glikinite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Glikinite_0020988.cif',
- 'Greenockite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Greenockite_0011540.cif',
- 'Hawleyite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Hawleyite_0000070.cif',
- 'Huntite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Huntite_0001006.cif',
- 'Hydrocerussite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Hydrocerussite_0009160.cif',
- 'Lanarkite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Lanarkite_0010717.cif',
- 'Magnesite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Magnesite_0000099.cif',
- 'Na2 O3 S': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Na2 O3 S_0017434.cif',
- 'Na2 O4 S': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Na2 O4 S_0017433.cif',
- 'Otavite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Otavite_0000103.cif',
- 'Pb3O2(CO3)': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Pb3O2(CO3)_0014552.cif',
- 'Sclarite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Sclarite_01317.cif',
- 'Scotlandite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Scotlandite_0015703.cif',
- 'Shannonite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Shannonite_0014550.cif',
- 'Sphalerite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Sphalerite_0000110.cif',
- 'Thenardite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Thenardite_0005113.cif',
- 'Vaterite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Vaterite_0004854.cif',
- 'Wurtzite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite_0015179.cif',
- 'Wurtzite-10H': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-10H_0000088.cif',
- 'Wurtzite-15R': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-15R_0015414.cif',
- 'Wurtzite-2H': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-2H_0010082.cif',
- 'Wurtzite-4H': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-4H_0005544.cif',
- 'Wurtzite-6H': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-6H_0000115.cif',
- 'Wurtzite-8H': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-8H_0000089.cif',
- 'Zincite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Zincite_0005203.cif',
- 'Zinkosite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Zinkosite_0009208.cif'}</code></pre>
-</div>
-</div>
-<p>Following this <a href="https://www.scm.com/doc/PythonExamples/xrd/index.html">tutorial</a> let’s try to plot the diffraction pattern for <em>Greenockite</em>.</p>
-<div id="cab8b50a" class="cell" data-execution_count="3">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#list(cif_df[cif_df['mineral']=='Zincite']['cif_file'])</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-</div>
-<div id="0d928ed3" class="cell" data-execution_count="4">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pymatgen.core.structure <span class="im">import</span> Structure</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pymatgen.analysis.diffraction.xrd <span class="im">import</span> XRDCalculator </span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>fname <span class="op">=</span> unique_cifs[<span class="st">'Greenockite'</span>]</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>structure <span class="op">=</span> Structure.from_file(fname)</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>xrd_calc <span class="op">=</span> XRDCalculator(wavelength<span class="op">=</span><span class="st">"CuKa"</span>)</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>pattern <span class="op">=</span> xrd_calc.get_pattern(structure)  </span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> xi, yi <span class="kw">in</span> <span class="bu">zip</span>(pattern.x, pattern.y): </span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    ax.vlines(x<span class="op">=</span>xi, ymin<span class="op">=</span><span class="dv">0</span>, ymax<span class="op">=</span>yi)</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'2$\theta$'</span>)</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'XRD pattern Greenockite (CuKa)'</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pymatgen.core.structure <span class="im">import</span> Structure</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pymatgen.analysis.diffraction.xrd <span class="im">import</span> XRDCalculator </span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>fname <span class="op">=</span> unique_cifs[<span class="st">'Greenockite'</span>]</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>structure <span class="op">=</span> Structure.from_file(fname)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>xrd_calc <span class="op">=</span> XRDCalculator(wavelength<span class="op">=</span><span class="st">"CuKa"</span>)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>pattern <span class="op">=</span> xrd_calc.get_pattern(structure)  </span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> xi, yi <span class="kw">in</span> <span class="bu">zip</span>(pattern.x, pattern.y): </span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    ax.vlines(x<span class="op">=</span>xi, ymin<span class="op">=</span><span class="dv">0</span>, ymax<span class="op">=</span>yi)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="vs">r'2$\theta$'</span>)</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'XRD pattern Greenockite (CuKa)'</span>)<span class="op">;</span> </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-stderr">
 <pre><code>/home/frank/dev_050/xrd4u/.venv/lib/python3.14/site-packages/pymatgen/io/cif.py:1915: UserWarning: Issues encountered while parsing CIF: 4 fractional coordinates rounded to ideal values to avoid issues with finite precision.
   return parser.parse_structures(primitive=primitive)[0]</code></pre>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="4">
-<pre><code>Text(0.5, 1.0, 'XRD pattern Greenockite (CuKa)')</code></pre>
-</div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="05_pythonic-crystallography_files/figure-html/cell-5-output-3.png" class="img-fluid figure-img"></p>
+<p><img src="05_pythonic-crystallography_files/figure-html/cell-3-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
