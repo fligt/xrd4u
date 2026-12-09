@@ -52,21 +52,23 @@ ax1.imshow(average_maps[5])#, extent=[60, 70, 80, 50])
 ax1.set_title(f'[5] {h5_samplenames[5]}');  
 
 # points in diffmap 5 
-points_x = [50, 100]
-points_y = [25, 25] 
-colors = ['red', 'orange']
+points_x = [50, 100, 50, 100]
+points_y = [25, 25, 75, 75] 
+colors = ['red', 'orange', 'cyan', 'black']
 two_theta = two_thetas_list[5]
 diffmap = diffmaps_list[5]
 
 ax1.scatter(points_x, points_y, color=colors)
 ```
 
-Let's take a look at the diffractograms at two distinct points. 
+Let's take a look at the diffractograms at four distinct points. 
 
 ```{python}
 fig, ax = plt.subplots()
 
-for xi, yi in zip(points_x, points_y): 
-    ax.plot(two_theta, diffmap[yi, xi])
+for xi, yi, c in zip(points_x, points_y, colors): 
+    ax.plot(two_theta, diffmap[yi, xi], color=c)
 ```
+
+The best way to deal with this would seem to me a pixel based baseline substraction. Will take a look at this at a later moment. First, let's take a look at some crystallography in the next notebook...
 
