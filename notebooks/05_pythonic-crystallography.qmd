@@ -1,0 +1,78 @@
+---
+title: Pythonic crystallography
+jupyter:
+  jupytext:
+    text_representation:
+      extension: .qmd
+      format_name: quarto
+      format_version: '1.0'
+      jupytext_version: 1.19.7
+  kernelspec:
+    display_name: Python 3 (ipykernel)
+    language: python
+    name: python3
+---
+
+
+
+A while ago I had a look into computing theoretical diffraction patterns based on online available open crystallography data and open source software. Let's see how to get this working. 
+
+On [Resources](https://msaweb.org/resources/) section of the [Mineralogical Society of America](https://msaweb.org/) you can access [The Anerican Mineralogist Crystal Structure Database](https://www.rruff.net/amcsd/). Via a web search form you can find individual records for thousands of crystal structures. For each record you can download a so called .cif file. 
+
+All together Inez downloaded quite a few .cif files. Let's take a look.  It turns out that we have downloaded quite a few duplicate .cif files for the same mineral. Let's ignore these duplicates pick only one .cif file per mineral.  
+
+```{python}
+from fairdatanow import DataViewer, login, filters 
+import re 
+import os 
+import pandas as pd
+
+
+# download .cif files 
+url = 'https://laboppad.nl/xrd4u-project' 
+dv = DataViewer(login(url), **filters(search='amscd-cif-files', extensions=['.cif']))
+cif_files = dv.download_filtered() 
+
+# pick only the first cif file for each mineral 
+cif_basenames = [os.path.basename(f) for f in cif_files]
+mineral_prefixes = [re.sub('_.*', '', b) for b in cif_basenames]
+mineral_names = list(set(mineral_prefixes))
+
+cif_df = pd.DataFrame(data={'mineral': mineral_prefixes, 'cif_file': cif_files})
+
+unique_cifs = {} 
+for name in sorted(mineral_names): 
+
+    unique_cifs[name] = list(cif_df[cif_df['mineral']==name]['cif_file'])[0]
+```
+
+```{python}
+unique_cifs
+```
+
+Following this [tutorial](https://www.scm.com/doc/PythonExamples/xrd/index.html) let's try to plot the diffraction pattern for *Greenockite*. 
+
+```{python}
+#list(cif_df[cif_df['mineral']=='Zincite']['cif_file'])
+```
+
+```{python}
+from pymatgen.core.structure import Structure
+from pymatgen.analysis.diffraction.xrd import XRDCalculator 
+import matplotlib.pyplot as plt
+
+fname = unique_cifs['Greenockite']
+
+structure = Structure.from_file(fname)
+xrd_calc = XRDCalculator(wavelength="CuKa")
+pattern = xrd_calc.get_pattern(structure)  
+
+fig, ax = plt.subplots()
+
+for xi, yi in zip(pattern.x, pattern.y): 
+    ax.vlines(x=xi, ymin=0, ymax=yi)
+
+ax.set_xlabel(r'2$\theta$')
+ax.set_title('XRD pattern Greenockite (CuKa)')
+```
+

@@ -1,42 +1,12 @@
 [
   {
-    "objectID": "04_cleaning-up.html",
-    "href": "04_cleaning-up.html",
-    "title": "Cleaning up",
+    "objectID": "05_pythonic-crystallography.html",
+    "href": "05_pythonic-crystallography.html",
+    "title": "Pythonic crystallography",
     "section": "",
-    "text": "In the previous notebook we saw that samples [2] and [5] show a pretty bad discontinuity that we now need to fix first.\n\n\nCode\nfrom fairdatanow import DataViewer, login, filters \nimport os \nimport re \nimport matplotlib.pyplot as plt\nimport numpy as np \nfrom xrd4u import extract_diffmap \n\n# download .h5 files to cache \nurl = 'https://laboppad.nl/xrd4u-project'\ndv = DataViewer(login(url), **filters(search='second-batch', extensions=['.h5']))\nh5_files = dv.download_filtered()\nh5_basenames = [os.path.basename(f) for f in h5_files] \nh5_samplenames = [re.sub('_roi.*', '', bn) for bn in h5_basenames]\n\n# compute arrays \ndiffmaps_list = [] \ntwo_thetas_list = [] \n\nfor f in h5_files: \n    two_theta, diffmap = extract_diffmap(f)\n    diffmaps_list.append(diffmap)\n    two_thetas_list.append(two_theta) \n \naverage_maps = [np.average(diffmap, axis=2) for diffmap in diffmaps_list]  \n\n# create plots \nfig, axs = plt.subplots(ncols=2, figsize=[12, 12])  \n[ax0, ax1] = axs.flatten()\n\nax0.imshow(average_maps[2]) \nax0.set_title(f'[2] {h5_samplenames[2]}') \n\nax1.imshow(average_maps[5])#, extent=[60, 70, 80, 50]) \nax1.set_title(f'[5] {h5_samplenames[5]}');  \n\n# points in diffmap 5 \npoints_x = [50, 100, 50, 100]\npoints_y = [25, 25, 75, 75] \ncolors = ['red', 'orange', 'cyan', 'black']\ntwo_theta = two_thetas_list[5]\ndiffmap = diffmaps_list[5]\n\nax1.scatter(points_x, points_y, color=colors)\n\n\n\n\n\n\n\n\n\n\n\n\n  \n\n\n\n\nConnection with nextcloud server is ok.\nReady with downloading 9 selected remote files to local cache: /home/frank/.cache/fairdatanow                                                                      \n\n\n\n\n\n\n\n\n\nLet’s take a look at the diffractograms at four distinct points.\n\n\nCode\nfig, ax = plt.subplots()\n\nfor xi, yi, c in zip(points_x, points_y, colors): \n    ax.plot(two_theta, diffmap[yi, xi], color=c)\n\n\n\n\n\n\n\n\n\nThe best way to deal with this would seem to me a pixel based baseline substraction. Will take a look at this at a later moment. First, let’s take a look at some crystallography in the next notebook…",
+    "text": "A while ago I had a look into computing theoretical diffraction patterns based on online available open crystallography data and open source software. Let’s see how to get this working.\nOn Resources section of the Mineralogical Society of America you can access The Anerican Mineralogist Crystal Structure Database. Via a web search form you can find individual records for thousands of crystal structures. For each record you can download a so called .cif file.\nAll together Inez downloaded quite a few .cif files. Let’s take a look. It turns out that we have downloaded quite a few duplicate .cif files for the same mineral. Let’s ignore these duplicates pick only one .cif file per mineral.\n\n\nCode\nfrom fairdatanow import DataViewer, login, filters \nimport re \nimport os \nimport pandas as pd\n\n\n# download .cif files \nurl = 'https://laboppad.nl/xrd4u-project' \ndv = DataViewer(login(url), **filters(search='amscd-cif-files', extensions=['.cif']))\ncif_files = dv.download_filtered() \n\n# pick only the first cif file for each mineral \ncif_basenames = [os.path.basename(f) for f in cif_files]\nmineral_prefixes = [re.sub('_.*', '', b) for b in cif_basenames]\nmineral_names = list(set(mineral_prefixes))\n\ncif_df = pd.DataFrame(data={'mineral': mineral_prefixes, 'cif_file': cif_files})\n\nunique_cifs = {} \nfor name in sorted(mineral_names): \n\n    unique_cifs[name] = list(cif_df[cif_df['mineral']==name]['cif_file'])[0]\n\n\n\n\n\n\n\n\n\n\n\n\n  \n\n\n\n\nConnection with nextcloud server is ok.\nReady with downloading 243 selected remote files to local cache: /home/frank/.cache/fairdatanow                                                                      \n\n\n\n\nCode\nunique_cifs\n\n\n{'(CdSO4)3(H2O)8': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/(CdSO4)3(H2O)8_1010534.cif',\n 'Anglesite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Anglesite_0000665.cif',\n 'Aragonite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Aragonite_0000233.cif',\n 'Barite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Barite_0000163.cif',\n 'Baryte': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Baryte_0000164.cif',\n 'CadmiumChlorideHydrated': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumChlorideHydrated_2106702.cif',\n 'CadmiumChlorideHydrated25': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumChlorideHydrated25_2106551.cif',\n 'CadmiumHydroxyChloride': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumHydroxyChloride_1010263.cif',\n 'CadmiumHydroxySulphate': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumHydroxySulphate_2107256.cif',\n 'CadmiumOxalate': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumOxalate_2012182.cif',\n 'CadmiumSulphate': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumSulphate_1533737.cif',\n 'CadmiumSulphateHydroxyHydrated': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumSulphateHydroxyHydrated_1525852.cif',\n 'CadmiumSulphateMonohydrated': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumSulphateMonohydrated_2241132.cif',\n 'CadmiumSulphiteHydrated': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CadmiumSulphiteHydrated_1541695.cif',\n 'Calcite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Calcite_0000098.cif',\n 'CdCl2': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/CdCl2_0011804.cif',\n 'Cerussite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Cerussite_0006304.cif',\n 'Dolomite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Dolomite_0000086.cif',\n 'Glikinite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Glikinite_0020988.cif',\n 'Greenockite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Greenockite_0011540.cif',\n 'Hawleyite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Hawleyite_0000070.cif',\n 'Huntite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Huntite_0001006.cif',\n 'Hydrocerussite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Hydrocerussite_0009160.cif',\n 'Lanarkite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Lanarkite_0010717.cif',\n 'Magnesite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Magnesite_0000099.cif',\n 'Na2 O3 S': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Na2 O3 S_0017434.cif',\n 'Na2 O4 S': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Na2 O4 S_0017433.cif',\n 'Otavite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Otavite_0000103.cif',\n 'Pb3O2(CO3)': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Pb3O2(CO3)_0014552.cif',\n 'Sclarite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Sclarite_01317.cif',\n 'Scotlandite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Scotlandite_0015703.cif',\n 'Shannonite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Shannonite_0014550.cif',\n 'Sphalerite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Sphalerite_0000110.cif',\n 'Thenardite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Thenardite_0005113.cif',\n 'Vaterite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Vaterite_0004854.cif',\n 'Wurtzite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite_0015179.cif',\n 'Wurtzite-10H': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-10H_0000088.cif',\n 'Wurtzite-15R': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-15R_0015414.cif',\n 'Wurtzite-2H': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-2H_0010082.cif',\n 'Wurtzite-4H': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-4H_0005544.cif',\n 'Wurtzite-6H': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-6H_0000115.cif',\n 'Wurtzite-8H': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Wurtzite-8H_0000089.cif',\n 'Zincite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Zincite_0005203.cif',\n 'Zinkosite': '/home/frank/.cache/fairdatanow/xrd4u-project/data/amscd-cif-files/Zinkosite_0009208.cif'}\n\n\nFollowing this tutorial let’s try to plot the diffraction pattern for Greenockite.\n\n\nCode\n#list(cif_df[cif_df['mineral']=='Zincite']['cif_file'])\n\n\n\n\nCode\nfrom pymatgen.core.structure import Structure\nfrom pymatgen.analysis.diffraction.xrd import XRDCalculator \nimport matplotlib.pyplot as plt\n\nfname = unique_cifs['Greenockite']\n\nstructure = Structure.from_file(fname)\nxrd_calc = XRDCalculator(wavelength=\"CuKa\")\npattern = xrd_calc.get_pattern(structure)  \n\nfig, ax = plt.subplots()\n\nfor xi, yi in zip(pattern.x, pattern.y): \n    ax.vlines(x=xi, ymin=0, ymax=yi)\n\nax.set_xlabel(r'2$\\theta$')\nax.set_title('XRD pattern Greenockite (CuKa)')\n\n\n/home/frank/dev_050/xrd4u/.venv/lib/python3.14/site-packages/pymatgen/io/cif.py:1915: UserWarning: Issues encountered while parsing CIF: 4 fractional coordinates rounded to ideal values to avoid issues with finite precision.\n  return parser.parse_structures(primitive=primitive)[0]\n\n\nText(0.5, 1.0, 'XRD pattern Greenockite (CuKa)')",
     "crumbs": [
-      "Cleaning up"
-    ]
-  },
-  {
-    "objectID": "02_downloading-from-the-data-portal.html",
-    "href": "02_downloading-from-the-data-portal.html",
-    "title": "Downloading from the data portal",
-    "section": "",
-    "text": "Not so easy. Struggling with GlobusPersonalConnector…",
-    "crumbs": [
-      "Downloading from the data portal"
-    ]
-  },
-  {
-    "objectID": "00_index.html",
-    "href": "00_index.html",
-    "title": "Welcome to xrd4u",
-    "section": "",
-    "text": "Welcome to xrd4u, a Python package for the analysis of micro-XRD scanning data.\nEarlier this year our friendly colleagues as the ESRF synchrotron facility in Grenoble scanned a selection of microscopic paint cross-sections of Piet Mondriaan paintings with their X-Ray Diffraction (XRD) detector. We think it should be possible to distinguish different crystal structures in the paint layers that Mondriaan applied over time.\nAt this point in time we still need to figure out quite a few challenges. If you are interested you can follow us along in this exploratory data science project.",
-    "crumbs": [
-      "Welcome to xrd4u"
-    ]
-  },
-  {
-    "objectID": "01_the-steep-road-ahead.html",
-    "href": "01_the-steep-road-ahead.html",
-    "title": "Our roadmap",
-    "section": "",
-    "text": "Ok, let’s take a deep breath. We can do this. Let’s try to make sense of the XRD data generated by our friendly colleagues at ESRF. We need to figure out a great number of intermediate steps.\n\nStill need to figure out how to download the data with globus.\n\nExtracting diffractogram cubes from the HDF5 .h5 files\nDownload CIF crystal structures\nMore stuff",
-    "crumbs": [
-      "Our roadmap"
+      "Pythonic crystallography"
     ]
   },
   {
@@ -77,6 +47,46 @@
     "text": "FUNCTIONS\n\n\nCode\n%%writefile ../src/xrd4u/hdf5.py \nimport h5py \nimport re \nimport numpy as np \n\ndef extract_diffmap(h5_file, rotate=True, verbose=False): \n    '''Extract diffraction map `diffmap` and `two_theta` arrays from `h5_file`\n    \n    Returns: `two_theta`, `diffmap`\n    '''\n\n    INTENSITY_PTRN = '.*eiger_diffmap.*intensity$' # should match both batches\n    TWOTHETA_PTRN = '.*eiger_diffmap.*2th$' # idem \n    TRANSPOSE = [1, 0, 2] # rotate 90 degrees to match microscopy images\n\n    with h5py.File(h5_file, mode='r') as fh: \n\n        list_of_names = []\n        fh.visit(list_of_names.append)\n    \n        # slightly elaborate way to select correct \n        # datasets for both first and second batch  \n        intensity_name = None\n        two_theta_name = None\n        for i, name in enumerate(list_of_names): \n            if re.match(INTENSITY_PTRN, name): \n                intensity_name = name \n            if re.match(TWOTHETA_PTRN, name): \n                two_theta_name = name \n                \n        assert intensity_name, f'Can not find dataset with pattern \"{INTENSITY_PTRN}\" in {h5_file}:\\n\\n {list_of_names}'  \n        assert two_theta_name, f'Can not find dataset with pattern \"{TWOTHETA_PTRN}\" in {h5_file}:\\n\\n {list_of_names}'  \n    \n        # read datasets \n        diffmap = np.array(fh[intensity_name]) \n        two_theta = np.array(fh[two_theta_name])\n\n        # rotate map \n        if rotate: \n            diffmap = diffmap.transpose(TRANSPOSE) \n\n        if verbose: \n            print(f'Extracted:\\n\"{two_theta_name}\": shape={two_theta.shape}\\n\"{intensity_name}\": shape={diffmap.shape}')\n\n    return two_theta, diffmap  \n\n\nOverwriting ../src/xrd4u/hdf5.py",
     "crumbs": [
       "Extracting diffractogram map data from hdf5 files"
+    ]
+  },
+  {
+    "objectID": "01_the-steep-road-ahead.html",
+    "href": "01_the-steep-road-ahead.html",
+    "title": "Our roadmap",
+    "section": "",
+    "text": "Ok, let’s take a deep breath. We can do this. Let’s try to make sense of the XRD data generated by our friendly colleagues at ESRF. We need to figure out a great number of intermediate steps.\n\nStill need to figure out how to download the data with globus.\n\nExtracting diffractogram cubes from the HDF5 .h5 files\nDownload CIF crystal structures\nMore stuff",
+    "crumbs": [
+      "Our roadmap"
+    ]
+  },
+  {
+    "objectID": "00_index.html",
+    "href": "00_index.html",
+    "title": "Welcome to xrd4u",
+    "section": "",
+    "text": "Welcome to xrd4u, a Python package for the analysis of micro-XRD scanning data.\nEarlier this year our friendly colleagues as the ESRF synchrotron facility in Grenoble scanned a selection of microscopic paint cross-sections of Piet Mondriaan paintings with their X-Ray Diffraction (XRD) detector. We think it should be possible to distinguish different crystal structures in the paint layers that Mondriaan applied over time.\nAt this point in time we still need to figure out quite a few challenges. If you are interested you can follow us along in this exploratory data science project.",
+    "crumbs": [
+      "Welcome to xrd4u"
+    ]
+  },
+  {
+    "objectID": "02_downloading-from-the-data-portal.html",
+    "href": "02_downloading-from-the-data-portal.html",
+    "title": "Downloading from the data portal",
+    "section": "",
+    "text": "Not so easy. Struggling with GlobusPersonalConnector…",
+    "crumbs": [
+      "Downloading from the data portal"
+    ]
+  },
+  {
+    "objectID": "04_cleaning-up.html",
+    "href": "04_cleaning-up.html",
+    "title": "Cleaning up",
+    "section": "",
+    "text": "In the previous notebook we saw that samples [2] and [5] show a pretty bad discontinuity that we now need to fix first.\n\n\nCode\nfrom fairdatanow import DataViewer, login, filters \nimport os \nimport re \nimport matplotlib.pyplot as plt\nimport numpy as np \nfrom xrd4u import extract_diffmap \n\n# download .h5 files to cache \nurl = 'https://laboppad.nl/xrd4u-project'\ndv = DataViewer(login(url), **filters(search='second-batch', extensions=['.h5']))\nh5_files = dv.download_filtered()\nh5_basenames = [os.path.basename(f) for f in h5_files] \nh5_samplenames = [re.sub('_roi.*', '', bn) for bn in h5_basenames]\n\n# compute arrays \ndiffmaps_list = [] \ntwo_thetas_list = [] \n\nfor f in h5_files: \n    two_theta, diffmap = extract_diffmap(f)\n    diffmaps_list.append(diffmap)\n    two_thetas_list.append(two_theta) \n \naverage_maps = [np.average(diffmap, axis=2) for diffmap in diffmaps_list]  \n\n# create plots \nfig, axs = plt.subplots(ncols=2, figsize=[12, 12])  \n[ax0, ax1] = axs.flatten()\n\nax0.imshow(average_maps[2]) \nax0.set_title(f'[2] {h5_samplenames[2]}') \n\nax1.imshow(average_maps[5])#, extent=[60, 70, 80, 50]) \nax1.set_title(f'[5] {h5_samplenames[5]}');  \n\n# points in diffmap 5 \npoints_x = [50, 100, 50, 100]\npoints_y = [25, 25, 75, 75] \ncolors = ['red', 'orange', 'cyan', 'black']\ntwo_theta = two_thetas_list[5]\ndiffmap = diffmaps_list[5]\n\nax1.scatter(points_x, points_y, color=colors)\n\n\n\n\n\n\n\n\n\n\n\n\n  \n\n\n\n\nConnection with nextcloud server is ok.\nReady with downloading 9 selected remote files to local cache: /home/frank/.cache/fairdatanow                                                                      \n\n\n\n\n\n\n\n\n\nLet’s take a look at the diffractograms at four distinct points.\n\n\nCode\nfig, ax = plt.subplots()\n\nfor xi, yi, c in zip(points_x, points_y, colors): \n    ax.plot(two_theta, diffmap[yi, xi], color=c)\n\n\n\n\n\n\n\n\n\nThe best way to deal with this would seem to me a pixel based baseline substraction. Will take a look at this at a later moment. First, let’s take a look at some crystallography in the next notebook…",
+    "crumbs": [
+      "Cleaning up"
     ]
   }
 ]
